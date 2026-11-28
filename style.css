@@ -57,4 +57,4 @@ background:linear-gradient(90deg,rgba(12,10,28,.86) 0%,rgba(12,10,28,.5) 28%,rgb
 .hc-dot::after{content:"";display:block;width:12px;height:12px;margin:0 auto;border-radius:50%;border:2px solid #fff;background:transparent}
 .hc-dot.is-active::after{background:#fff}
 .hc-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-@media (prefers-reduced-motion:reduce){.hc-slide{transition:none}}
+.hc-reduced .hc-slide{transition:opacity .2s ease}@media (prefers-reduced-motion:reduce){.hc-slide{transition:opacity .2s ease}}

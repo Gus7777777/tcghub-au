@@ -1,4 +1,9 @@
-/* Homepage game banner for TCG Hub AU. No external libraries. */
+/* Homepage game banner for TCG Hub AU. No external libraries.
+   Auto-rotates every data-interval ms (default 5s), looping forever.
+   Hover and keyboard focus pause the timer and resume on leave.
+   The Pause button is a user pause and stays paused until Play is pressed.
+   prefers-reduced-motion still auto-rotates; CSS uses a short fade instead of a long transition.
+   Hidden tabs pause; becoming visible again resumes (unless the user pressed Pause). */
 (function () {
   "use strict";
 
@@ -17,18 +22,28 @@
   var interval = parseInt(root.getAttribute("data-interval") || "5000", 10);
   if (!interval || interval < 1000) interval = 5000;
 
-  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var index = Math.max(0, slides.findIndex(function (s) { return s.classList.contains("is-active"); }));
+  if (index < 0) index = 0;
   var timer = null;
-  var paused = reduced;
-  var hover = false;
+  var paused = false; /* only the Pause button sets this */
+  var hovering = false;
+  var focused = false;
+
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function applyMotionClass() {
+    if (reducedMotion()) root.classList.add("hc-reduced");
+    else root.classList.remove("hc-reduced");
+  }
 
   function slideLabel(i) {
     var el = slides[i];
     return (el && el.getAttribute("data-label")) || ("Slide " + (i + 1));
   }
 
-  function go(to, user) {
+  function go(to) {
     if (to < 0) to = slides.length - 1;
     if (to >= slides.length) to = 0;
     if (to === index) return;
@@ -37,6 +52,7 @@
     index = to;
     slides[index].classList.add("is-active");
     slides[index].setAttribute("aria-hidden", "false");
+    root.setAttribute("data-active-index", String(index));
     dots.forEach(function (dot, i) {
       var on = i === index;
       dot.classList.toggle("is-active", on);
@@ -44,65 +60,90 @@
       dot.setAttribute("tabindex", on ? "0" : "-1");
     });
     if (live) live.textContent = slideLabel(index);
-    if (user) restart();
   }
 
-  function play() {
-    if (reduced) return;
-    paused = false;
-    root.setAttribute("data-paused", "false");
-    if (toggle) {
+  function canRun() {
+    return !paused && !hovering && !focused && !(typeof document.hidden === "boolean" && document.hidden);
+  }
+
+  function stopTimer() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  function restart() {
+    stopTimer();
+    if (!canRun()) return;
+    timer = setInterval(function () { go(index + 1); }, interval);
+  }
+
+  function syncToggle() {
+    root.setAttribute("data-paused", paused ? "true" : "false");
+    if (!toggle) return;
+    if (paused) {
+      toggle.setAttribute("aria-pressed", "true");
+      toggle.setAttribute("aria-label", "Play automatic slideshow");
+      toggle.textContent = "Play";
+    } else {
       toggle.setAttribute("aria-pressed", "false");
       toggle.setAttribute("aria-label", "Pause automatic slideshow");
       toggle.textContent = "Pause";
     }
+  }
+
+  function play() {
+    paused = false;
+    syncToggle();
     restart();
   }
 
   function pause() {
     paused = true;
-    root.setAttribute("data-paused", "true");
-    if (timer) { clearInterval(timer); timer = null; }
-    if (toggle) {
-      toggle.setAttribute("aria-pressed", "true");
-      toggle.setAttribute("aria-label", "Play automatic slideshow");
-      toggle.textContent = "Play";
-    }
+    syncToggle();
+    stopTimer();
   }
 
-  function restart() {
-    if (timer) { clearInterval(timer); timer = null; }
-    if (paused || reduced || hover) return;
-    timer = setInterval(function () { go(index + 1, false); }, interval);
+  if (prev) prev.addEventListener("click", function () { go(index - 1); restart(); });
+  if (next) next.addEventListener("click", function () { go(index + 1); restart(); });
+  if (toggle) {
+    toggle.addEventListener("click", function () {
+      if (paused) play();
+      else pause();
+    });
   }
-
-  function shouldHold() {
-    return hover || (root.contains(document.activeElement));
-  }
-
-  if (prev) prev.addEventListener("click", function () { go(index - 1, true); });
-  if (next) next.addEventListener("click", function () { go(index + 1, true); });
-  if (toggle) toggle.addEventListener("click", function () { if (paused) play(); else pause(); });
-
   dots.forEach(function (dot, i) {
-    dot.addEventListener("click", function () { go(i, true); });
+    dot.addEventListener("click", function () { go(i); restart(); });
   });
 
   root.addEventListener("keydown", function (e) {
-    var keys = { ArrowLeft: -1, ArrowRight: 1, Home: "first", End: "last" };
-    if (!(e.key in keys)) return;
-    if (e.key === "Home") go(0, true);
-    else if (e.key === "End") go(slides.length - 1, true);
-    else go(index + keys[e.key], true);
-    e.preventDefault();
+    if (e.key === "ArrowLeft") { go(index - 1); restart(); e.preventDefault(); }
+    else if (e.key === "ArrowRight") { go(index + 1); restart(); e.preventDefault(); }
+    else if (e.key === "Home") { go(0); restart(); e.preventDefault(); }
+    else if (e.key === "End") { go(slides.length - 1); restart(); e.preventDefault(); }
   });
 
-  root.addEventListener("mouseenter", function () { hover = true; if (timer) { clearInterval(timer); timer = null; } });
-  root.addEventListener("mouseleave", function () { hover = false; restart(); });
-  root.addEventListener("focusin", function () { if (timer) { clearInterval(timer); timer = null; } });
-  root.addEventListener("focusout", function () { setTimeout(function () { if (!shouldHold()) restart(); }, 0); });
+  root.addEventListener("mouseenter", function () { hovering = true; restart(); });
+  root.addEventListener("mouseleave", function () { hovering = false; restart(); });
 
-  /* Swipe / pointer */
+  root.addEventListener("focusin", function () { focused = true; restart(); });
+  root.addEventListener("focusout", function () {
+    setTimeout(function () {
+      focused = root.contains(document.activeElement);
+      restart();
+    }, 0);
+  });
+
+  document.addEventListener("visibilitychange", function () { restart(); });
+
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var onMQ = function () { applyMotionClass(); };
+    if (mq.addEventListener) mq.addEventListener("change", onMQ);
+    else if (mq.addListener) mq.addListener(onMQ);
+  }
+
   var startX = null, startY = null, pointerId = null;
   function onDown(e) {
     startX = e.clientX;
@@ -116,7 +157,8 @@
     var dy = e.clientY - startY;
     startX = startY = pointerId = null;
     if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
-    go(index + (dx < 0 ? 1 : -1), true);
+    go(index + (dx < 0 ? 1 : -1));
+    restart();
   }
   if (viewport) {
     viewport.addEventListener("pointerdown", onDown);
@@ -124,18 +166,9 @@
     viewport.addEventListener("pointercancel", function () { startX = startY = pointerId = null; });
   }
 
-  if (window.matchMedia) {
-    var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    var onMQ = function (ev) {
-      reduced = ev.matches;
-      if (reduced) pause();
-      else play();
-    };
-    if (mq.addEventListener) mq.addEventListener("change", onMQ);
-    else if (mq.addListener) mq.addListener(onMQ);
-  }
-
+  applyMotionClass();
   slides.forEach(function (s, i) { s.setAttribute("aria-hidden", i === index ? "false" : "true"); });
-  if (reduced) pause();
-  else play();
+  root.setAttribute("data-active-index", String(index));
+  /* Start autoplay immediately. Do not start paused, including when reduced motion is on. */
+  play();
 })();
