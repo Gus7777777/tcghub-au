@@ -83,7 +83,8 @@
       "blurb": "Australian toy and trading-card retailer. Their site search path currently returns 404, so this link opens their Pokémon category.",
       "best_for": "Australian retail sealed product",
       "verification": "The previous search-results/?q= pattern returned HTTP 404 on 28 Nov 2026 (confirmed independently). Alternative search.php?search_query= also 404. The Pokémon category https://toymate.com.au/pokemon/ returned 200 with live listings. Restricted to the Pokémon game filter because that is the verified landing page. Other Toymate URL patterns were blocked (HTTP 429) from this network.",
-      "browse_only": true
+      "browse_only": true,
+      "browse_label": "Browse Pokémon range"
     },
     {
       "id": "bigw",

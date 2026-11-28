@@ -127,14 +127,23 @@
         html += "<span class=\"badge\">" + escapeHtml(group.label) + "</span>";
         if (usedJp) html += "<span class=\"badge alt\">Japanese keywords</span>";
         html += "<p class=\"sblurb\">" + escapeHtml(store.blurb || "") + "</p>";
-        html += "<p class=\"sblurb\">Search: " + escapeHtml(storeQuery) + "</p>";
+        var queryLine = store.browse_only
+          ? (store.browse_label || "Browse this shop's range")
+          : ("Search: " + storeQuery);
+        html += "<p class=\"sblurb\">" + escapeHtml(queryLine) + "</p>";
         html += "</a></li>";
       });
       html += "</ul>";
     });
 
     results.innerHTML = html;
-    setStatus("Opening links for “" + query + "” at " + count + " shop" + (count === 1 ? "" : "s") + ". Each link opens that shop’s own search in a new tab. Prices are not fetched live.");
+    var browseCount = visible.filter(function (s) { return s.browse_only; }).length;
+    var openWhat = browseCount
+      ? (browseCount === count
+          ? "Each link opens that shop’s own site in a new tab."
+          : "Most links open that shop’s own search; browse-only shops open a category page.")
+      : "Each link opens that shop’s own search in a new tab.";
+    setStatus("Opening links for “" + query + "” at " + count + " shop" + (count === 1 ? "" : "s") + ". " + openWhat + " Prices are not fetched live.");
   }
 
   function escapeHtml(s) {
