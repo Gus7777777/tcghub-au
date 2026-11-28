@@ -120,7 +120,9 @@
         var storeQuery = pickQuery(store);
         var url = buildUrl(store, storeQuery, condition);
         var usedJp = store.use_japanese_query && val(jpInput);
-        html += "<li><a class=\"store\" href=\"" + escapeAttr(url) + "\" rel=\"nofollow sponsored noopener\" target=\"_blank\">";
+        var isAff = (store.affiliate_url_template || "").trim() !== "";
+        var rel = isAff ? "nofollow sponsored noopener" : "nofollow noopener";
+        html += "<li><a class=\"store\" href=\"" + escapeAttr(url) + "\" rel=\"" + rel + "\" target=\"_blank\">";
         html += "<span class=\"sname\">" + escapeHtml(store.name) + " <span class=\"visually-hidden\">(opens in a new tab)</span></span>";
         html += "<span class=\"badge\">" + escapeHtml(group.label) + "</span>";
         if (usedJp) html += "<span class=\"badge alt\">Japanese keywords</span>";
