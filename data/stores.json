@@ -1,0 +1,247 @@
+{
+  "verified_on": "2026-11-28",
+  "_note": "Source of truth for the price-check tool. search_url_template must include {query} (URL-encoded by the page script). If affiliate_url_template is non-empty it is used instead and may include {query} and {url} (the filled non-affiliate search URL). Filling affiliate_url_template is enough to turn links into affiliate links — no code change. Games is [\"all\"] or a list of config.json game slugs; a store is shown when the shopper picks All games, or a listed game.",
+  "stores": [
+    {
+      "id": "ebay_au",
+      "name": "eBay Australia",
+      "group": "au",
+      "games": ["all"],
+      "search_url_template": "https://www.ebay.com.au/sch/i.html?_nkw={query}",
+      "affiliate_url_template": "",
+      "affiliate_slot": "ebay_epn",
+      "use_japanese_query": false,
+      "conditions": {
+        "new": {"url_params": "&LH_ItemCondition=1000"},
+        "used": {"url_params": "&LH_ItemCondition=3000"},
+        "sealed": {"url_params": "&LH_ItemCondition=1000", "query_suffix": " sealed"},
+        "graded": {"query_suffix": " graded"}
+      },
+      "blurb": "Australian marketplace listings. GST is often collected at checkout on eligible purchases.",
+      "best_for": "New and used sealed product and singles from Australian sellers",
+      "verification": "Official eBay search path /sch/i.html?_nkw=. A datacentre curl received HTTP 403 (bot protection) on 2026-11-28; the public pattern is unchanged."
+    },
+    {
+      "id": "amazon_au",
+      "name": "Amazon Australia",
+      "group": "au",
+      "games": ["all"],
+      "search_url_template": "https://www.amazon.com.au/s?k={query}",
+      "affiliate_url_template": "",
+      "affiliate_slot": "amazon_au",
+      "use_japanese_query": false,
+      "conditions": {
+        "new": {"query_suffix": " new"},
+        "used": {"query_suffix": " used"},
+        "sealed": {"query_suffix": " sealed"},
+        "graded": {"query_suffix": " graded"}
+      },
+      "blurb": "Australian Amazon listings, mostly new sealed product.",
+      "best_for": "Mass-market sealed product with Amazon AU delivery",
+      "verification": "HTTP 200 on 2026-11-28; page title included the search query (Amazon.com.au : Terastal Festival booster box)."
+    },
+    {
+      "id": "toymate",
+      "name": "Toymate",
+      "group": "au",
+      "games": ["all"],
+      "search_url_template": "https://toymate.com.au/search-results/?q={query}",
+      "affiliate_url_template": "",
+      "affiliate_slot": "toymate_cf",
+      "use_japanese_query": false,
+      "conditions": {
+        "sealed": {"query_suffix": " booster"},
+        "graded": {"query_suffix": " graded"}
+      },
+      "blurb": "Australian toy and trading-card retailer (Commission Factory candidate).",
+      "best_for": "Australian retail sealed product",
+      "verification": "Public search-results/?q= pattern (indexed as toymate.com.au/search-results/?q=). A datacentre curl received HTTP 429 from a Vercel security checkpoint on 2026-11-28."
+    },
+    {
+      "id": "bigw",
+      "name": "Big W",
+      "group": "au",
+      "games": ["pokemon", "yugioh", "onepiece", "lorcana", "dnd", "swu"],
+      "search_url_template": "https://www.bigw.com.au/search?text={query}",
+      "affiliate_url_template": "",
+      "affiliate_slot": "",
+      "use_japanese_query": false,
+      "conditions": {
+        "sealed": {"query_suffix": " booster"}
+      },
+      "blurb": "Australian department store. Range is limited to popular sealed product when it is in stock.",
+      "best_for": "Discount-store sealed product when stocked",
+      "verification": "HTTP 200 on 2026-11-28; the page is a JavaScript storefront, and the HTML payload included page=/search and query.text set to the search term."
+    },
+    {
+      "id": "kmart",
+      "name": "Kmart Australia",
+      "group": "au",
+      "games": ["pokemon", "yugioh", "onepiece", "lorcana", "dnd", "swu"],
+      "search_url_template": "https://www.kmart.com.au/search/?searchTerm={query}",
+      "affiliate_url_template": "",
+      "affiliate_slot": "",
+      "use_japanese_query": false,
+      "conditions": {
+        "sealed": {"query_suffix": " booster"}
+      },
+      "blurb": "Australian discount store. Range is limited to popular sealed product when it is in stock.",
+      "best_for": "Discount-store sealed product when stocked",
+      "verification": "Search path /search/?searchTerm= is used on Kmart's own homepage (fetched HTTP 200 on 2026-11-28). Direct search curls from a datacentre received HTTP 429."
+    },
+    {
+      "id": "ozzie",
+      "name": "Ozzie Collectables",
+      "group": "au",
+      "games": ["all"],
+      "search_url_template": "https://www.ozziecollectables.com.au/search?q={query}",
+      "affiliate_url_template": "",
+      "affiliate_slot": "ozzie_collectables",
+      "use_japanese_query": false,
+      "conditions": {
+        "sealed": {"query_suffix": " booster box"},
+        "graded": {"query_suffix": " graded"}
+      },
+      "blurb": "Australian collectables retailer.",
+      "best_for": "Australian specialist sealed product and collectables",
+      "verification": "Shopify store; official search path is /search?q=. On 2026-11-28 /search/suggest.json?q=pokemon returned HTTP 200 with Pokémon products. The HTML search page was bot-protected (403/429) from a datacentre."
+    },
+    {
+      "id": "goodgames",
+      "name": "Good Games",
+      "group": "au",
+      "games": ["all"],
+      "search_url_template": "https://www.goodgames.com.au/search?q={query}",
+      "affiliate_url_template": "",
+      "affiliate_slot": "",
+      "use_japanese_query": false,
+      "conditions": {
+        "sealed": {"query_suffix": " booster box"}
+      },
+      "blurb": "Australian hobby-store chain for trading cards, RPGs and miniatures.",
+      "best_for": "In-store and online hobby retail, including D&D and trading cards",
+      "verification": "Shopify store; official search path is /search?q=. On 2026-11-28 /search/suggest.json?q=lorcana returned HTTP 200 with Lorcana products. The HTML search page was bot-protected (429) from a datacentre."
+    },
+    {
+      "id": "gameology",
+      "name": "Gameology",
+      "group": "au",
+      "games": ["all"],
+      "search_url_template": "https://www.gameology.com.au/search?q={query}",
+      "affiliate_url_template": "",
+      "affiliate_slot": "",
+      "use_japanese_query": false,
+      "conditions": {
+        "sealed": {"query_suffix": " booster box"}
+      },
+      "blurb": "Australian online and Sydney hobby retailer.",
+      "best_for": "Australian specialist sealed product and singles",
+      "verification": "Shopify store; official search path is /search?q=. On 2026-11-28 /search/suggest.json?q=pokemon returned HTTP 200 with Pokémon products. The HTML search page was bot-protected (429) from a datacentre."
+    },
+    {
+      "id": "mtgmate",
+      "name": "MTG Mate",
+      "group": "au",
+      "games": ["mtg"],
+      "search_url_template": "https://www.mtgmate.com.au/cards/search?q={query}",
+      "affiliate_url_template": "",
+      "affiliate_slot": "",
+      "use_japanese_query": false,
+      "conditions": {
+        "new": {"query_suffix": ""},
+        "graded": {"query_suffix": " graded"}
+      },
+      "blurb": "Australian Magic: The Gathering singles specialist. Shown when the game filter is All games or Magic.",
+      "best_for": "Magic singles priced in AUD",
+      "verification": "HTTP 200 on 2026-11-28; title was 'Results for: Black Lotus · … MTG MATE' for /cards/search?q=Black+Lotus. Other paths (/search, /cards?q=) returned 404 and were not used."
+    },
+    {
+      "id": "tcgplayer",
+      "name": "TCGplayer",
+      "group": "us_reference",
+      "games": ["pokemon", "yugioh", "onepiece", "mtg", "lorcana", "gundam", "riftbound", "swu"],
+      "search_url_template": "https://www.tcgplayer.com/search/all/product?q={query}",
+      "affiliate_url_template": "",
+      "affiliate_slot": "tcgplayer_impact",
+      "use_japanese_query": false,
+      "conditions": {
+        "new": {"query_suffix": ""},
+        "sealed": {"query_suffix": " sealed"},
+        "graded": {"query_suffix": " graded"}
+      },
+      "blurb": "US marketplace for singles and sealed product. Use as a price reference, then add international shipping and GST.",
+      "best_for": "US singles reference before adding shipping and tax",
+      "verification": "HTTP 200 on 2026-11-28 for /search/all/product?q=Black%20Lotus. The page is a JavaScript app, so the first HTML title is the site title; this is TCGplayer's public search path."
+    },
+    {
+      "id": "cardkingdom",
+      "name": "Card Kingdom",
+      "group": "us_reference",
+      "games": ["mtg"],
+      "search_url_template": "https://www.cardkingdom.com/catalog/search?search={query}",
+      "affiliate_url_template": "",
+      "affiliate_slot": "",
+      "use_japanese_query": false,
+      "conditions": {
+        "graded": {"query_suffix": " graded"}
+      },
+      "blurb": "US Magic retailer. Shown when the game filter is All games or Magic. Use as a price reference.",
+      "best_for": "Magic singles and sealed product from a US retailer",
+      "verification": "HTTP 200 on 2026-11-28; title was 'Search Results' for /catalog/search?search=Black+Lotus. The shorter /search?search= path redirected to the homepage and was dropped."
+    },
+    {
+      "id": "buyee",
+      "name": "Buyee (Yahoo / JDirectItems)",
+      "group": "jp_proxy",
+      "games": ["all"],
+      "search_url_template": "https://buyee.jp/item/search?query={query}",
+      "affiliate_url_template": "",
+      "affiliate_slot": "buyee_indoleads",
+      "use_japanese_query": true,
+      "conditions": {
+        "used": {"query_suffix": " 中古"},
+        "sealed": {"query_suffix": " 未開封"},
+        "new": {"query_suffix": " 新品"}
+      },
+      "blurb": "Japan proxy for Yahoo Auctions and JDirectItems. Japanese keywords usually match more listings. Add proxy fees, postage and GST on top of the item price.",
+      "best_for": "Japanese auctions and shop stock via a proxy",
+      "verification": "HTTP 200 on 2026-11-28; title was 'Search Results for \"pokemon\" /【Buyee】'. The path-style /item/search/query/… URL returned HTTP 202 from a datacentre and was not used."
+    },
+    {
+      "id": "buyee_mercari",
+      "name": "Buyee (Mercari JP)",
+      "group": "jp_proxy",
+      "games": ["all"],
+      "search_url_template": "https://buyee.jp/mercari/search?keyword={query}&lang=en",
+      "affiliate_url_template": "",
+      "affiliate_slot": "buyee_indoleads",
+      "use_japanese_query": true,
+      "conditions": {
+        "used": {"query_suffix": " 中古"},
+        "sealed": {"query_suffix": " 未開封"},
+        "new": {"query_suffix": " 新品"}
+      },
+      "blurb": "Japan proxy for Mercari listings that can be bought through Buyee. Japanese keywords usually match more listings.",
+      "best_for": "Japanese Mercari listings via a proxy",
+      "verification": "Public Buyee Mercari search path /mercari/search?keyword= (indexed with English titles such as 'Shop at Mercari from Japan!'). A datacentre curl received HTTP 202 (bot challenge) on 2026-11-28. The /itemmercari/search path returned 404 and was dropped."
+    },
+    {
+      "id": "zenmarket",
+      "name": "ZenMarket (all Japanese stores)",
+      "group": "jp_proxy",
+      "games": ["all"],
+      "search_url_template": "https://zenmarket.jp/en/search.aspx?browse=0&q={query}",
+      "affiliate_url_template": "",
+      "affiliate_slot": "zenmarket",
+      "use_japanese_query": true,
+      "conditions": {
+        "used": {"query_suffix": " 中古"},
+        "sealed": {"query_suffix": " 未開封"},
+        "new": {"query_suffix": " 新品"}
+      },
+      "blurb": "Japan proxy cross-store search (Yahoo/JDirectItems, Mercari, Rakuten and others). Japanese keywords usually match more listings. Add proxy fees, postage and GST on top of the item price.",
+      "best_for": "Comparing Japanese marketplace and shop listings through one proxy",
+      "verification": "HTTP 200 on 2026-11-28 for /en/search.aspx?browse=0&q=pokemon (about 80 matches for the query in the HTML). yahoo.aspx?q= and mercari.aspx?q= also worked and redirected to browse=28 and browse=27 respectively; the all-stores browse=0 URL is used here so Mercari is not listed twice."
+    }
+  ]
+}
